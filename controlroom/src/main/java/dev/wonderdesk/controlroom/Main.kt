@@ -214,7 +214,7 @@ private fun ControlsTab() {
                 val timeouts = listOf(15_000, 30_000, 60_000, 120_000, 300_000, 600_000, 1_800_000)
                 val cur = remember(tick) { mutableIntStateOf(Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 60_000)) }
                 Text("Screen turns off after", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.scrollRow(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     timeouts.forEach { t ->
                         Chip(if (t < 60_000) "${t / 1000}s" else "${t / 60_000} min", cur.intValue == t, {
                             if (!canWrite) needWrite() else { Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, t); cur.intValue = t }
@@ -232,7 +232,7 @@ private fun ControlsTab() {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 var fscale by remember(tick) { mutableFloatStateOf(Settings.System.getFloat(context.contentResolver, Settings.System.FONT_SCALE, 1f)) }
                 Text("Text size for the whole phone", style = MaterialTheme.typography.titleSmall)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.scrollRow(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(.85f, 1f, 1.15f, 1.3f, 1.5f, 2f).forEach { v -> Chip("${(v * 100).toInt()}%", kotlin.math.abs(fscale - v) < .02f, { if (!canWrite) needWrite() else { Settings.System.putFloat(context.contentResolver, Settings.System.FONT_SCALE, v); fscale = v } }) }
                 }
             }
@@ -408,12 +408,12 @@ private fun SuiteTab() {
                 Segmented(WonderMotion.entries.map { it.label }, WonderMotion.entries.indexOf(motion)) { motion = WonderMotion.entries[it]; SuiteLook.set(context, motion = motion) }
                 var fp by remember { mutableIntStateOf(SuiteLook.fontPct(context)) }
                 Text("Text size in every app: $fp%", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.scrollRow(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(80, 90, 100, 115, 130, 150).forEach { v -> Chip("$v%", fp == v, { fp = v; SuiteLook.set(context, fontPct = v); toast("Text size set for all apps") }) }
                 }
                 var ac by remember { mutableIntStateOf(SuiteLook.accent(context)) }
                 Text("Accent colour", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.scrollRow(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Chip("Each look's own", ac == 0, { ac = 0; SuiteLook.set(context, accent = 0); toast("Accent reset for all apps") })
                     listOf(0xFF1E7FE8, 0xFF2E9E44, 0xFFE5483C, 0xFFF2A516, 0xFF8E44AD, 0xFFE0559C, 0xFF16A085, 0xFF5B6EE1, 0xFF7A7F87).forEach { c ->
                         Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(c)).border(if (ac == c.toInt()) 3.dp else 1.dp, if (ac == c.toInt()) p.text else p.panelBorder, androidx.compose.foundation.shape.CircleShape)
